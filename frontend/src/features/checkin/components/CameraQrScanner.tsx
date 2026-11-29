@@ -169,7 +169,7 @@ export function CameraQrScanner({
             videoConstraints: {
               facingMode,
               width: { ideal: 1280 },
-              height: { ideal: 720 },
+              height: { ideal: 960 },
             },
           },
           handleDecoded,
@@ -300,10 +300,10 @@ export function CameraQrScanner({
           </div>
         </div>
       ) : (
-        <div className="relative mx-auto h-[240px] w-full max-w-[320px] overflow-hidden rounded-[var(--radius-control)] border border-border bg-brand-navy/95 sm:h-[260px] sm:max-w-[340px]">
+        <div className="relative mx-auto flex h-[240px] w-full max-w-[320px] items-center justify-center overflow-hidden rounded-[var(--radius-control)] border border-border bg-brand-navy/95 sm:h-[260px] sm:max-w-[340px]">
           <div
             id={regionId}
-            className="h-full w-full [&>div]:!h-full [&>div]:!w-full [&_img]:hidden [&_video]:!h-full [&_video]:!w-full [&_video]:!rounded-[var(--radius-control)] [&_video]:!object-cover"
+            className="w-[480px] shrink-0 origin-center scale-[0.56] sm:scale-[0.68] [&_img]:hidden [&_video]:!block [&_video]:!h-auto [&_video]:!w-full"
           />
 
           {phase === 'scanning' && (
