@@ -124,6 +124,7 @@ export function CameraQrScanner({
 
         const instance = new Html5Qrcode(regionId, {
           formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+          useBarCodeDetectorIfSupported: true,
           verbose: false,
         })
         scannerRef.current = instance
@@ -163,9 +164,13 @@ export function CameraQrScanner({
         startPromise = instance.start(
           { facingMode },
           {
-            fps: 10,
-            qrbox: { width: 170, height: 170 },
-            aspectRatio: 1,
+            fps: 12,
+            disableFlip: false,
+            videoConstraints: {
+              facingMode,
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            },
           },
           handleDecoded,
           () => {
@@ -295,11 +300,25 @@ export function CameraQrScanner({
           </div>
         </div>
       ) : (
-        <div className="relative mx-auto h-[200px] w-full max-w-[300px] overflow-hidden rounded-[var(--radius-control)] border border-border bg-brand-navy/95 sm:h-[236px] sm:max-w-[340px]">
+        <div className="relative mx-auto h-[240px] w-full max-w-[320px] overflow-hidden rounded-[var(--radius-control)] border border-border bg-brand-navy/95 sm:h-[260px] sm:max-w-[340px]">
           <div
             id={regionId}
             className="h-full w-full [&>div]:!h-full [&>div]:!w-full [&_img]:hidden [&_video]:!h-full [&_video]:!w-full [&_video]:!rounded-[var(--radius-control)] [&_video]:!object-cover"
           />
+
+          {phase === 'scanning' && (
+            <div
+              className="pointer-events-none absolute inset-0 flex items-center justify-center p-6"
+              aria-hidden="true"
+            >
+              <div className="relative h-40 w-40 rounded-lg sm:h-44 sm:w-44">
+                <span className="absolute top-0 left-0 h-5 w-5 rounded-tl-md border-t-3 border-l-3 border-white/90" />
+                <span className="absolute top-0 right-0 h-5 w-5 rounded-tr-md border-t-3 border-r-3 border-white/90" />
+                <span className="absolute bottom-0 left-0 h-5 w-5 rounded-bl-md border-b-3 border-l-3 border-white/90" />
+                <span className="absolute right-0 bottom-0 h-5 w-5 rounded-br-md border-r-3 border-b-3 border-white/90" />
+              </div>
+            </div>
+          )}
 
           {phase === 'cooldown' && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-brand-navy/80 p-3 text-center text-white backdrop-blur-xs">
