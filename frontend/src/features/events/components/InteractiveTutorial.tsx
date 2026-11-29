@@ -97,7 +97,7 @@ export function InteractiveTutorial() {
       className="screen-section scroll-mt-[var(--header-h)] border-y border-border bg-white py-3 sm:py-8"
     >
       <div className="page-container">
-        {/* Centered Header matching reference walkthrough style */}
+        {/* Walkthrough Header */}
         <div className="mx-auto max-w-lg text-center">
           <p className="section-eyebrow">How It Works</p>
           <h2 className="heading-section mt-0.5 font-heading font-extrabold text-brand-navy sm:mt-1">

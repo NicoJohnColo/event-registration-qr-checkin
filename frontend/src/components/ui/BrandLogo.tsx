@@ -13,7 +13,7 @@ export function BrandLogo({
         isCompact ? 'gap-1.5' : 'gap-2 sm:gap-2.5'
       }`}
     >
-      {/* 4-diamond geometric mark inspired by the brand reference */}
+      {/* 4-diamond geometric mark */}
       <svg
         viewBox="0 0 32 32"
         fill="none"
