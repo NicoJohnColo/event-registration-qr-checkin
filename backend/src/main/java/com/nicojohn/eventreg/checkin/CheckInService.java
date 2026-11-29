@@ -56,7 +56,7 @@ public class CheckInService {
     }
 
     /**
-     * Enforces Level 1 and Level 2 check-in logic:
+     * Validates and processes a door check-in:
      * 1) Ticket must exist for selected event,
      * 2) If WAITLISTED -> "On waitlist — not confirmed",
      * 3) If CANCELLED -> "Cancelled",

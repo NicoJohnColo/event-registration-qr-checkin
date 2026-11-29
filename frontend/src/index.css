@@ -245,7 +245,7 @@
   box-shadow: var(--shadow-soft);
 }
 
-/* Hero gradient inspired by the layered blue & sky references */
+/* Layered navy-to-blue hero backdrop */
 .bg-hero-blue {
   background:
     radial-gradient(circle at 84% 20%, rgba(0, 240, 255, 0.24) 0%, transparent 42%),
@@ -386,7 +386,7 @@
   border-top: 1.5px dashed #CBD5E1;
 }
 
-/* === Custom Motion Choreography Keyframes === */
+/* Keyframe Animations */
 @keyframes rise {
   from {
     opacity: 0;

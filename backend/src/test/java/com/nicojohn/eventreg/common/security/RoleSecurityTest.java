@@ -39,7 +39,7 @@ import com.nicojohn.eventreg.staff.Role;
 import com.nicojohn.eventreg.staff.StaffUser;
 
 /**
- * Verifies Item 16 HTTP-layer RBAC enforcement with real JWTs and @EnableMethodSecurity.
+ * Verifies HTTP-layer role enforcement with signed JWTs and @EnableMethodSecurity.
  */
 @WebMvcTest(controllers = {
         StaffEventController.class,

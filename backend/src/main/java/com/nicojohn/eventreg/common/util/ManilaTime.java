@@ -9,8 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * All date/time conversions and formatting pinned to Asia/Manila (Cebu time, UTC+8)
- * with 12-hour AM/PM display as required by Rule R5.
+ * Date/time conversions and 12-hour AM/PM formatting pinned to Asia/Manila (Cebu time, UTC+8).
  */
 public final class ManilaTime {
 

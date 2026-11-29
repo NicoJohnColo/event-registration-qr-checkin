@@ -25,8 +25,8 @@ import com.nicojohn.eventreg.staff.StaffRepository;
 import com.nicojohn.eventreg.staff.StaffUser;
 
 /**
- * Seeds Level 1 demo events (S1-S4 from the Test Data plan) with dates relative to
- * today in Asia/Manila so the event-day check-in test always works out of the box.
+ * Seeds demo staff accounts and default Cebu events with dates kept relative to
+ * today in Asia/Manila so event-day check-in works cleanly after a fresh start.
  */
 @Component
 public class DataSeeder implements ApplicationRunner {
@@ -65,7 +65,7 @@ public class DataSeeder implements ApplicationRunner {
             return;
         }
 
-        // S1 (required): Today 8:00 AM - 11:59 PM, cap 30, 3 confirmed -> 27 of 30 spots left
+        // Today 8:00 AM - 11:59 PM, cap 30, 3 confirmed -> 27 of 30 spots left
         Event s1 = eventRepository.save(new Event(
                 "Cebu Dev Meetup 2026",
                 "Monthly gathering for Cebu software engineers, students, and builders. Talks, lightning demos, and networking.",
@@ -77,7 +77,7 @@ public class DataSeeder implements ApplicationRunner {
                 "CDM",
                 now));
 
-        // S2 (required): Today + 7 days, 1:00 PM - 5:00 PM, cap 50, 0 registrations
+        // Upcoming workshop: Today + 7 days, 1:00 PM - 5:00 PM, cap 50
         eventRepository.save(new Event(
                 "Cebu Web Design Workshop",
                 "Hands-on UI layout, typography, and responsive mobile design session for web developers.",
@@ -89,7 +89,7 @@ public class DataSeeder implements ApplicationRunner {
                 "CWD",
                 now));
 
-        // S3 (required): Today + 3 days, 6:00 PM - 9:00 PM, cap 5, 5 confirmed (FULL)
+        // Full upcoming event: Today + 3 days, 6:00 PM - 9:00 PM, cap 5, 5 confirmed
         Event s3 = eventRepository.save(new Event(
                 "Cebu Startup Pitch Night",
                 "Early-stage founders from Cebu pitch their products in 5-minute lightning rounds.",
@@ -101,7 +101,7 @@ public class DataSeeder implements ApplicationRunner {
                 "CSP",
                 now));
 
-        // S4: Today - 7 days, 9:00 AM - 3:00 PM, cap 40, 2 confirmed (past event)
+        // Past event: Today - 7 days, 9:00 AM - 3:00 PM, cap 40, 2 confirmed
         Event s4 = eventRepository.save(new Event(
                 "Cebu Code Camp",
                 "Full-day coding bootcamp and collaborative build sprint.",
@@ -113,14 +113,14 @@ public class DataSeeder implements ApplicationRunner {
                 "CCC",
                 now.minusSeconds(7 * 86400L)));
 
-        // Seed 3 confirmed attendees for S1 (leaving Test Data emails juan/maria/pedro free)
+        // Sample confirmed attendees for Cebu Dev Meetup 2026
         seedConfirmed(s1, now, List.of(
                 new SeedAttendee("Ana Reyes", "ana.reyes@example.com", "09171000001"),
                 new SeedAttendee("Marco Lim", "marco.lim@example.com", "09171000002"),
                 new SeedAttendee("Sofia Tan", "sofia.tan@example.com", "09171000003")
         ));
 
-        // Seed 5 confirmed attendees for S3 so it starts FULL
+        // Fill capacity for Cebu Startup Pitch Night so waitlist flows can be tested
         seedConfirmed(s3, now, List.of(
                 new SeedAttendee("Carlos Bautista", "carlos.bautista@example.com", "09181000001"),
                 new SeedAttendee("Elena Navarro", "elena.navarro@example.com", "09181000002"),
@@ -129,13 +129,13 @@ public class DataSeeder implements ApplicationRunner {
                 new SeedAttendee("Diego Mendoza", "diego.mendoza@example.com", "09181000005")
         ));
 
-        // Seed 2 confirmed attendees for S4 (past)
+        // Past event attendees
         seedConfirmed(s4, now.minusSeconds(7 * 86400L), List.of(
                 new SeedAttendee("Liza Torres", "liza.torres@example.com", "09191000001"),
                 new SeedAttendee("Paolo Garcia", "paolo.garcia@example.com", "09191000002")
         ));
 
-        log.info("Seeded Level 1 events (S1-S4) relative to Cebu date {}", today);
+        log.info("Seeded default Cebu events relative to date {}", today);
     }
 
     private void refreshSeededEventDates(LocalDate today) {

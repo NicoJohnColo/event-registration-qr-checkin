@@ -48,7 +48,7 @@ import com.nicojohn.eventreg.staff.StaffRepository;
 import com.nicojohn.eventreg.staff.StaffUser;
 
 /**
- * Verifies Item 13 concurrency guarantees under simultaneous threads:
+ * Verifies concurrency safety under simultaneous threads:
  * 1) Last-spot registration serializes via row lock (1 CONFIRMED + 1 WAITLISTED #1).
  * 2) Simultaneous door check-in succeeds once via conditional update (1 CHECKED_IN + 1 ALREADY_CHECKED_IN).
  */

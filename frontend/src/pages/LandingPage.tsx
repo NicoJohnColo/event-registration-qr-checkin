@@ -86,7 +86,7 @@ export function LandingPage() {
 
   return (
     <div>
-      {/* 1. Hero Banner with 3D Isometric Cube Stage */}
+      {/* Hero Banner with 3D Isometric Cube Stage */}
       <section className="screen-section relative overflow-hidden border-b border-border py-4 sm:py-10">
         <AmbientBackdrop />
         <div className="page-container relative z-10 grid grid-cols-1 items-center gap-4 md:grid-cols-12 lg:gap-8">
@@ -201,7 +201,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 2. Unified Events Directory & Search */}
+      {/* Events Directory & Search */}
       <section id="events" className="screen-section scroll-mt-[var(--header-h)] bg-page py-3 sm:py-8">
         <div className="page-container">
           <div className="mb-2 text-center sm:mb-3 md:text-left">
@@ -261,10 +261,10 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 5. Interactive Animated Tutorial Studio (Attendee + Door Staff) */}
+      {/* Interactive Tutorial (Attendee + Door Staff) */}
       <InteractiveTutorial />
 
-      {/* 6. Dual Action Banner (matching light-sky cards across mobile & desktop) */}
+      {/* Dual Action Banner */}
       <section className="bg-page py-5 sm:py-8">
         <div className="page-container grid grid-cols-2 items-stretch gap-2.5 sm:gap-4">
           <div className="flex h-full flex-col justify-between gap-2.5 rounded-[var(--radius-card)] border border-brand-sky bg-sky-50/80 p-3 text-center shadow-card sm:p-5 md:flex-row md:items-center md:text-left">
