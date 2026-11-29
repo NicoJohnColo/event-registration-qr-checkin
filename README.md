@@ -22,7 +22,7 @@ A mobile-first, full-stack event registration, waitlist management, and door QR 
 
 | Layer | Technology |
 |---|---|
-| **Backend** | Java 21 · Spring Boot 4.2.0 · Spring Security (Stateless JWT `HmacSHA256`, BCrypt, `@EnableMethodSecurity` + filter-layer `ORGANIZER` / `DOOR_STAFF` RBAC, HTTP `429` Rate Limiting) · Spring Data JPA / Hibernate 7 · Bean Validation · Flyway · `@Async` Spring Mail (`spring-boot-starter-mail`) · ZXing (`3.5.3`) QR PNG |
+| **Backend** | Java 21 · Spring Boot 4.2.0 · Spring Security (Stateless JWT `HmacSHA256`, BCrypt, `@EnableMethodSecurity` + filter-layer `ORGANIZER` / `DOOR_STAFF` RBAC, HTTP `429` Rate Limiting) · Spring Data JPA / Hibernate 7 (`ddl-auto: validate`) · Bean Validation · `@Async` Spring Mail (`spring-boot-starter-mail`) · ZXing (`3.5.3`) QR PNG |
 | **Database** | PostgreSQL 17 (Supabase Session Pooler) |
 | **Frontend** | React 19 · Vite 6 · TypeScript 5 · Tailwind CSS v4 · React Router 7 · TanStack Query v5 · React Hook Form + Zod · `qrcode.react` · `html5-qrcode` (lazy-loaded camera scanner) · `lucide-react` |
 | **Hosting** | Render (Docker Web Service via `backend/Dockerfile` + Static Site with SPA `/*` → `/index.html` rewrite) over HTTPS |
@@ -64,8 +64,8 @@ Environment variables in `.env`:
 | `MAIL_PASSWORD` | Sandbox SMTP password | `your-mailtrap-password` |
 | `MAIL_FROM` | Sender address for confirmation emails | `no-reply@eventregister.cebu` |
 
-### Step 2 — Start the Backend (`http://localhost:8080`)
-Flyway migrations (`V1__init.sql`, `V2__seed_staff.sql`, `V3__level2_extensions.sql`, `V4__seed_door_staff.sql`) and the idempotent relative-date `DataSeeder` run automatically on startup.
+### Step 2 — Initialize Database Schema & Start the Backend (`http://localhost:8080`)
+On a fresh PostgreSQL database, apply [`docs/schema.sql`](docs/schema.sql) once (`psql "$SPRING_DATASOURCE_URL" -f docs/schema.sql` or paste into the Supabase SQL Editor). Hibernate validates all entities on boot (`ddl-auto: validate`), and `DataSeeder` automatically seeds staff logins and relative-date events (`S1`–`S4`) if missing.
 
 ```powershell
 cd backend
@@ -102,9 +102,8 @@ cd frontend ; npm run build
 ## 4. Seed Data & Demo Staff Logins
 
 ### How Seed Data Loads
-1. **`V1__init.sql` & `V3__level2_extensions.sql` (Flyway):** Creates `staff_users`, `events`, `registrations` (`CONFIRMED`, `WAITLISTED`, `CHECKED_IN`, `CANCELLED` + partial unique waitlist/email indexes), and `audit_logs`.
-2. **`V2__seed_staff.sql` & `V4__seed_door_staff.sql` (Flyway):** Seeds BCrypt-hashed demo accounts for both `ORGANIZER` and `DOOR_STAFF` roles.
-3. **`DataSeeder.java` (Spring `ApplicationRunner`):** Seeds 4 published events (`S1`–`S4`) with dates kept relative to **today in `Asia/Manila`**:
+1. **Database Schema ([`docs/schema.sql`](docs/schema.sql)):** Defines `staff_users`, `events`, `registrations` (`CONFIRMED`, `WAITLISTED`, `CHECKED_IN`, `CANCELLED` + partial unique waitlist/email indexes), and `audit_logs`, validated by Hibernate (`ddl-auto: validate`).
+2. **`DataSeeder.java` (Spring `ApplicationRunner`):** Ensures BCrypt-hashed demo `ORGANIZER` (`organizer`) and `DOOR_STAFF` (`doorstaff`) accounts exist (`ensureDemoStaffAccounts()`), and seeds/refreshes 4 published events (`S1`–`S4`) relative to **today in `Asia/Manila`**:
    - **`S1` — Cebu Dev Meetup 2026 (`CDM`)**: Scheduled **Today** (`8:00 AM – 11:59 PM` PHT), capacity `30`, `3` seeded confirmed attendees (`27` spots left).
    - **`S2` — Cebu Web Design Workshop (`CWD`)**: Scheduled **Today + 7 days** (`1:00 PM – 5:00 PM` PHT), capacity `50`, `0` registrations.
    - **`S3` — Cebu Startup Pitch Night (`CSP`)**: Scheduled **Today + 3 days** (`6:00 PM – 9:00 PM` PHT), capacity `5`, `5` seeded attendees (**Full · Waitlist Open**).
@@ -121,7 +120,7 @@ cd frontend ; npm run build
 
 ## 5. Data Model, Concurrency & Security Approach
 
-### Database Schema (`V1`–`V4`)
+### Database Schema (`docs/schema.sql`)
 
 | Table | Key Columns & Constraints |
 |---|---|
@@ -144,7 +143,7 @@ cd frontend ; npm run build
 
 ### Completed — Level 1 Core
 - Public events directory (`/`, `/events`) and details (`/events/:id`) with server-computed capacity, `Asia/Manila` 12-hour schedules, search, and filter chips.
-- Registration form (`/events/:id/register`) with Zod + Bean Validation, PH mobile validation (`09XXXXXXXXX`), QR boarding pass (`/ticket/:code`), and email-guarded retrieval (`/lookup`).
+- Registration form (`/events/:id/register`) with Zod + Bean Validation, PH mobile validation (`09XXXXXXXXX`), QR boarding pass (`/ticket/:code`) with tap-to-enlarge full-screen QR zoom modal, and email-guarded retrieval (`/lookup`).
 - Stateless JWT staff login (`/staff/login`) and Door Check-In (`/staff/check-in`) with color + icon + text outcome banners and shift scan history.
 
 ### Completed — Level 2 Intermediate
@@ -159,7 +158,7 @@ cd frontend ; npm run build
 - **Last-Spot & Double-Scan Concurrency Locks (`Item 13`):** PostgreSQL row locking + atomic conditional check-in updates backed by multi-threaded unit tests (`ConcurrencyRaceTest`).
 - **Signed HMAC QR & Per-IP Rate Limiting (`Item 14`):** `ER1.<CODE>.<HMAC24>` QR tokens (`QrTokenService`) + `HTTP 429` throttling (`RateLimitFilter`).
 - **Async Sandbox Emails (`Item 15`):** `@Async` post-commit HTML emails (`TicketEmailService`) with embedded ZXing QR PNGs (`cid:ticketQr`) and live frontend ticket links via Mailtrap Sandbox.
-- **Roles & Audit Logs (`Item 16`):** Enforced `ORGANIZER` vs `DOOR_STAFF` separation (`V4__seed_door_staff.sql`), role-scoped navigation/routes, and `/staff/audit-logs` console.
+- **Roles & Audit Logs (`Item 16`):** Enforced `ORGANIZER` vs `DOOR_STAFF` separation (`DataSeeder.java`), role-scoped navigation/routes, and `/staff/audit-logs` console.
 - **HTTPS Production Deployment (`Item 17`):** Deployed backend via `backend/Dockerfile` (`maven:3.9-eclipse-temurin-21` + Google Maven mirror `backend/maven-settings.xml` + `eclipse-temurin:21-jre`) on Render Web Service and frontend on Render Static Site with SPA `/*` → `/index.html` rewrite and CORS configured.
 
 ### Operational Notes & Known Limitations
